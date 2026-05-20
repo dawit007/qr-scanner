@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>QR Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0f1c;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: #4a9eff;
+    }
+    .sub {
+      color: #8aa0c0;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(74,158,255,0.4);
+      background: #000;
+    }
+    #reader video {
+      width: 100%;
+      height: auto;
+    }
+    .status {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 40px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+    }
+    .status.success {
+      background: rgba(0,214,143,0.15);
+      color: #00d68f;
+    }
+    .status.error {
+      background: rgba(255,77,106,0.15);
+      color: #ff4d6a;
+    }
+    button {
+      margin-top: 1.5rem;
+      padding: 0.8rem 1.8rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 40px;
+      background: #4a9eff;
+      color: #020a18;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #6bb1ff;
+      transform: scale(0.98);
+    }
+    .note {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: #5a6e8a;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📷 QR Scanner</h1>
+  <div class="sub">Position the QR code inside the frame</div>
+  <div id="reader"></div>
+  <div id="status" class="status">Initializing camera...</div>
+  <button onclick="closeWindow()">✖ Close</button>
+  <div class="note">After a successful scan, this window will close automatically.</div>
+</div>
+
+<script>
+  let html5QrCode = null;
+  let scanDone = false;
+
+  function closeWindow() {
+    window.close();
+  }
+
+  async function startScanner() {
+    try {
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        throw new Error('No camera found on this device');
+      }
+
+      // Prefer back/environment camera
+      let backCamera = cameras.find(cam =>
+        cam.label.toLowerCase().includes('back') ||
+        cam.label.toLowerCase().includes('environment') ||
+        cam.label.toLowerCase().includes('rear')
+      );
+      const cameraId = backCamera ? backCamera.id : cameras[0].id;
+
+      html5QrCode = new Html5Qrcode('reader');
+      await html5QrCode.start(
+        cameraId,
+        { fps: 10, qrbox: { width: 280, height: 280 } },
+        (decodedText) => {
+          if (scanDone) return;
+          scanDone = true;
+          const code = decodedText.trim().toUpperCase();
+
+          document.getElementById('status').innerHTML = `✅ Scanned: ${code}`;
+          document.getElementById('status').className = 'status success';
+
+          // Send result back to the Apps Script web app (opener)
+          if (window.opener) {
+            window.opener.postMessage({
+              type: 'QR_SCAN_RESULT',
+              code: code,
+              timestamp: new Date().toISOString()
+            }, '*'); // For production, replace '*' with your Apps Script origin (e.g., 'https://script.google.com')
+          } else {
+            console.warn('No opener window – data not sent');
+            document.getElementById('status').innerHTML += '<br>⚠️ No parent window – data not sent.';
+          }
+
+          // Close this tab after a short delay
+          setTimeout(() => window.close(), 1000);
+        },
+        (errorMessage) => {
+          // ignore frame errors, but log first one for debugging
+          if (!scanDone) console.debug('Scan error:', errorMessage);
+        }
+      );
+
+      document.getElementById('status').innerHTML = '✅ Camera ready – scan a QR code';
+      document.getElementById('status').className = 'status success';
+    } catch (err) {
+      console.error('Scanner init error:', err);
+      document.getElementById('status').innerHTML = `❌ ${err.message || 'Camera error'}`;
+      document.getElementById('status').className = 'status error';
+    }
+  }
+
+  startScanner();
+</script>
+</body>
+</html>
