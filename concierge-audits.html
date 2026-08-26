@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Concierge Audits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #080d14;
+    }
+
+    body {
+      color: #e8f0ff;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+    }
+
+    .wrap {
+      width: 100%;
+      min-height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #162a4a 0%, #0d1d38 100%);
+      border: 1px solid rgba(74,158,255,.3);
+      border-radius: 32px;
+      padding: 32px 20px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: #8aa0c0;
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .nav-card {
+      background: #111b2b;
+      border: 1px solid rgba(100,160,255,.15);
+      border-radius: 28px;
+      padding: 32px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.1s ease;
+      cursor: pointer;
+    }
+
+    .nav-card:active {
+      transform: scale(0.97);
+    }
+
+    .nav-emoji {
+      font-size: 64px;
+    }
+
+    .nav-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: #e8f0ff;
+    }
+
+    .nav-desc {
+      font-size: 19px;
+      color: #8aa0c0;
+      line-height: 1.4;
+    }
+
+    .nav-card.blue { border-color: rgba(74,158,255,.3); }
+    .nav-card.green { border-color: rgba(0,214,143,.3); }
+    .nav-card.warn { border-color: rgba(255,176,32,.3); }
+    .nav-card.danger { border-color: rgba(255,77,106,.3); }
+
+    .full-card {
+      background: #111b2b;
+      border: 1px solid rgba(100,160,255,.15);
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .full-card p {
+      font-size: 20px;
+      color: #8aa0c0;
+    }
+
+    .full-card strong {
+      color: #4a9eff;
+      font-size: 22px;
+    }
+
+    @media (max-width: 550px) {
+      .wrap { padding: 16px; gap: 16px; }
+      .title { font-size: 36px; }
+      .subtitle { font-size: 18px; }
+      .nav-grid { gap: 14px; }
+      .nav-card { padding: 24px 16px; }
+      .nav-emoji { font-size: 52px; }
+      .nav-title { font-size: 24px; }
+      .nav-desc { font-size: 17px; }
+    }
+
+    @supports (padding: max(0px)) {
+      .wrap {
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        padding-top: max(20px, env(safe-area-inset-top));
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="title">🧾 Concierge Audits</div>
+    <div class="subtitle">One The Elephant</div>
+  </div>
+
+  <div class="nav-grid">
+    <a href="https://script.google.com/a/onetheelephant.co.uk/macros/s/AKfycbwdbyqdHjZdYYRSg4QLpxmLc6e9stsRmSHRR8B9eEisC3ikpojp-pPE7utgr-FKc5melA/exec?service=parcel-scan" class="nav-card green">
+      <span class="nav-emoji">🌙</span>
+      <div class="nav-title">Live Scan</div>
+      <div class="nav-desc">Nightly Parcel Audit</div>
+    </a>
+
+    <a href="https://script.google.com/a/onetheelephant.co.uk/macros/s/AKfycbwdbyqdHjZdYYRSg4QLpxmLc6e9stsRmSHRR8B9eEisC3ikpojp-pPE7utgr-FKc5melA/exec?service=scanner" class="nav-card blue">
+      <span class="nav-emoji">📷</span>
+      <div class="nav-title">QR Scanner</div>
+      <div class="nav-desc">Patrol & Tasks</div>
+    </a>
+
+    <a href="https://script.google.com/macros/s/AKfycbzcVPqRuHtlPifAp9N5GkB9K7wn-gIcnjgletMTo7fV-LMVswwhQD8qawy1AfHN4V5jiw/exec" class="nav-card warn">
+      <span class="nav-emoji">📸</span>
+      <div class="nav-title">Inventory Audit</div>
+      <div class="nav-desc">Stock & Equipment</div>
+    </a>
+
+    <a href="https://script.google.com/macros/s/AKfycbx3P4-hLO5rblkaSgwBXc0GIEkdSUyKC7Fdj6ECmmC3mw3deE51EATAAuvtJXVml5X_/exec" class="nav-card danger">
+      <span class="nav-emoji">🅿️</span>
+      <div class="nav-title">Parking Audit</div>
+      <div class="nav-desc">Car Park Inspector</div>
+    </a>
+  </div>
+
+  <div class="full-card">
+    <p>📌 <strong>Tip:</strong> Add this page to your home screen for one-tap access to every audit tool</p>
+  </div>
+
+</div>
+</body>
+</html>
