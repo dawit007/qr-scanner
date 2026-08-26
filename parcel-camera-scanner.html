@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Camera Scan — Parcel Audit</title>
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #000; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+
+  .video-wrap { position: relative; flex: 1; overflow: hidden; }
+  .video-wrap video { width: 100%; height: 100%; object-fit: cover; }
+
+  .reticle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 78%; max-width: 340px; height: 100px; border: 3px solid rgba(0,230,118,0.85); border-radius: 12px; box-shadow: 0 0 0 2000px rgba(0,0,0,0.4); pointer-events: none; }
+  .reticle.flash { border-color: #00e676; animation: flashPulse 0.4s ease; }
+  @keyframes flashPulse { 0% { box-shadow: 0 0 0 2000px rgba(0,230,118,0.25); } 100% { box-shadow: 0 0 0 2000px rgba(0,0,0,0.4); } }
+
+  .status { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 14px; color: #c8d0e8; padding: 0 20px; }
+  .lastscan { position: absolute; bottom: 90px; left: 0; right: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: #00e676; min-height: 26px; }
+  .count { position: absolute; bottom: 58px; left: 0; right: 0; text-align: center; font-size: 13px; color: #8b98b8; }
+
+  .footer { padding: 16px calc(16px) calc(16px + env(safe-area-inset-bottom)); display: flex; gap: 10px; background: #000; }
+  button { flex: 1; border: none; border-radius: 12px; padding: 14px; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer; background: rgba(255,255,255,0.10); color: #c8d0e8; }
+
+  .no-opener-warning { position: fixed; inset: 0; background: #0a0f1c; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; gap: 12px; }
+  .no-opener-warning.show { display: flex; }
+  .no-opener-warning h2 { color: #ffab40; }
+  .no-opener-warning p { color: #8aa0c0; font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="video-wrap">
+  <video id="video" muted playsinline></video>
+  <div class="status" id="status">Starting camera…</div>
+  <div class="reticle" id="reticle"></div>
+  <div class="lastscan" id="lastScan"></div>
+  <div class="count" id="count"></div>
+</div>
+<div class="footer">
+  <button onclick="closePage()">✕ Done — Close</button>
+</div>
+
+<div class="no-opener-warning" id="noOpenerWarning">
+  <h2>⚠️ Opened directly</h2>
+  <p>This page only works when opened from the Live Scan page's camera button — it has no parent window to send scans back to. Close this tab and use the button on the Live Scan page instead.</p>
+</div>
+
+<script>
+  var scannedCount = 0;
+  var lastCode = '';
+  var lastTime = 0;
+  var reader = null;
+  var controls = null;
+
+  function closePage() {
+    if (controls) { try { controls.stop(); } catch (e) {} }
+    if (reader) { try { reader.reset(); } catch (e) {} }
+    window.close();
+  }
+
+  function sendResult(text) {
+    if (!window.opener) return;
+    window.opener.postMessage({ type: 'PARCEL_SCAN_RESULT', label: text }, '*');
+  }
+
+  function startScanner() {
+    if (!window.opener) {
+      document.getElementById('noOpenerWarning').classList.add('show');
+      return;
+    }
+    if (typeof ZXingBrowser === 'undefined') {
+      document.getElementById('status').textContent = 'Scanning library failed to load — check your connection and reopen this page.';
+      return;
+    }
+
+    reader = new ZXingBrowser.BrowserMultiFormatReader();
+    reader
+      .decodeFromConstraints(
+        { video: { facingMode: 'environment' } },
+        document.getElementById('video'),
+        function(result, err, ctrls) {
+          controls = ctrls;
+          document.getElementById('status').textContent = 'Point at a label\u2019s barcode';
+          if (result) {
+            var text = result.getText();
+            var now = Date.now();
+            // Ignore repeat decodes of the same code within 2s — the
+            // camera keeps re-reading the same label while it's still
+            // in frame, and that shouldn't count as a second scan.
+            if (text === lastCode && (now - lastTime) < 2000) return;
+            lastCode = text;
+            lastTime = now;
+            scannedCount++;
+
+            document.getElementById('lastScan').textContent = '✓ ' + text;
+            document.getElementById('count').textContent = scannedCount + ' scanned so far';
+            var reticle = document.getElementById('reticle');
+            reticle.classList.remove('flash'); void reticle.offsetWidth; reticle.classList.add('flash');
+            if (navigator.vibrate) navigator.vibrate(15);
+
+            sendResult(text);
+          }
+        }
+      )
+      .catch(function(err) {
+        document.getElementById('status').textContent = 'Camera error: ' + (err && err.message ? err.message : 'could not access camera');
+      });
+  }
+
+  startScanner();
+</script>
+</body>
+</html>
